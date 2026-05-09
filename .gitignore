@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+
+# Env files
+.env
+*.env
+
+# Azure defaults
+.azure/
+
+# Excel / data files
+outboundui/contacts.xlsx
+outboundui/hyncall.xlsx
+outboundui/tcall.xlsx
+outboundui/*.mp3
+outboundui/*_transcript.txt
+
+# macOS
+.DS_Store
+
+# Build
+dist/
+build/
+*.egg-info/
+node_modules/
+frontend/dist/

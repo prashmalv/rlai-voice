@@ -1,0 +1,11 @@
+__pycache__
+*.pyc
+.DS_Store
+.env
+hyncall.xlsx
+tcall.xlsx
+contacts.xlsx
+makeoutbound.py
+makeoutboundV2.py
+makejewelound.py
+all_feedback_bot.py

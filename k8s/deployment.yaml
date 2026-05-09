@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rlaivoice-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rlaivoice-api
+  template:
+    metadata:
+      labels:
+        app: rlaivoice-api
+    spec:
+      containers:
+      - name: rlaivoice
+        image: <ACR_REGISTRY>/rlaivoice:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rlaivoice-secrets
+              key: openai_api_key
+        - name: TWILIO_SID
+          valueFrom:
+            secretKeyRef:
+              name: rlaivoice-secrets
+              key: twilio_sid
+        - name: AZURE_TRANSLATOR_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rlaivoice-secrets
+              key: azure_translator_key
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"

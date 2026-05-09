@@ -1,0 +1,14 @@
+FastAPI
+uvicorn
+twilio
+pydantic
+requests
+numpy
+scikit-learn
+torch
+transformers
+pillow
+pytest
+httpx
+streamlit
+pandas

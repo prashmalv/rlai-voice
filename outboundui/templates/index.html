@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RLAI Voice — AI Summit Demo</title>
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --green: #22c55e;
+      --red: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--primary);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .navbar-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+    }
+    .navbar-brand span {
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+    .navbar-tag {
+      background: rgba(79,70,229,.25);
+      color: #a5b4fc;
+      font-size: .75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #16213e 100%);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      color: #fff;
+    }
+    .hero h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+    .hero p {
+      color: #94a3b8;
+      font-size: .95rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1000px;
+      margin: -1.5rem auto 2rem;
+      padding: 0 1.5rem;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.06);
+      padding: 2rem 2.5rem;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 1.5rem;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2 .icon {
+      width: 32px;
+      height: 32px;
+      background: #eef2ff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* TWO-COL LAYOUT */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* SCANNER */
+    .camera-zone {
+      position: relative;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .camera-zone video,
+    .camera-zone canvas,
+    .camera-zone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .camera-zone canvas { display: none; }
+    .camera-placeholder {
+      text-align: center;
+      color: #64748b;
+    }
+    .camera-placeholder svg {
+      width: 48px;
+      height: 48px;
+      stroke: #475569;
+      margin-bottom: 8px;
+    }
+    .camera-placeholder p { font-size: .85rem; }
+
+    .camera-controls {
+      display: flex;
+      gap: .75rem;
+      margin-top: 1rem;
+    }
+    .btn-cam {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-cam-open { background: #1e293b; color: #fff; }
+    .btn-cam-open:hover { background: #334155; }
+    .btn-cam-capture { background: var(--accent); color: #fff; }
+    .btn-cam-capture:hover { background: var(--accent-hover); }
+    .btn-cam-extract { background: var(--green); color: #fff; }
+    .btn-cam-extract:hover { background: #16a34a; }
+    .btn-cam:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* SCAN STATUS */
+    .scan-status {
+      display: none;
+      margin-top: .75rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 500;
+      align-items: center;
+      gap: 8px;
+    }
+    .scan-status.show { display: flex; }
+    .scan-status.info { background: #eef2ff; color: #4338ca; }
+    .scan-status.success { background: #f0fdf4; color: #15803d; }
+    .scan-status.error { background: #fef2f2; color: #b91c1c; }
+
+    /* RAW OCR TEXT */
+    .raw-text {
+      display: none;
+      margin-top: .75rem;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: .78rem;
+      color: var(--muted);
+      max-height: 100px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .raw-text.show { display: block; }
+    .raw-text-toggle {
+      font-size: .75rem;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* FORM */
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: .9rem;
+      transition: border-color .2s;
+      outline: none;
+      background: #f8fafc;
+    }
+    .form-group input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .form-group input.auto-filled {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+    .form-group select {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: .9rem;
+      transition: border-color .2s;
+      outline: none;
+      background: #f8fafc;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .form-group select:focus {
+      border-color: var(--accent);
+      background-color: #fff;
+    }
+    .agent-selector-wrap {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: .75rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .agent-selector-wrap .agent-label {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    .agent-selector-wrap select {
+      padding: 6px 32px 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      flex: 1;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .agent-selector-wrap select:focus { border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      width: 100%;
+      margin-top: .5rem;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(79,70,229,.3);
+    }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* STATUS TOAST */
+    .status-bar {
+      display: none;
+      margin-top: 1rem;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: .85rem;
+      font-weight: 500;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-bar.show { display: flex; }
+    .status-bar.info { background: #eef2ff; color: #4338ca; }
+    .status-bar.success { background: #f0fdf4; color: #15803d; }
+    .status-bar.error { background: #fef2f2; color: #b91c1c; }
+    .status-bar.calling { background: #fffbeb; color: #a16207; }
+
+    .pulse {
+      width: 10px; height: 10px; border-radius: 50%;
+      animation: pulse-anim 1.2s infinite;
+    }
+    @keyframes pulse-anim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(1.3); }
+    }
+    .pulse.green { background: var(--green); }
+    .pulse.yellow { background: #eab308; }
+    .pulse.red { background: var(--red); }
+
+    /* CALL LOG & CONTACTS */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .btn-download {
+      padding: 7px 16px;
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-download:hover { background: #334155; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .825rem;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .data-table th:first-child { border-radius: 8px 0 0 8px; }
+    .data-table th:last-child { border-radius: 0 8px 8px 0; }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .badge-initiated { background: #dbeafe; color: #1d4ed8; }
+    .badge-ringing { background: #fef3c7; color: #92400e; }
+    .badge-in_progress, .badge-in-progress { background: #fef9c3; color: #854d0e; }
+    .badge-completed { background: #dcfce7; color: #166534; }
+    .badge-failed { background: #fee2e2; color: #991b1b; }
+    .badge-pending { background: #f1f5f9; color: #64748b; }
+
+    .transcript-toggle {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: .78rem;
+      text-decoration: underline;
+    }
+    .transcript-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: .78rem;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .transcript-box.show { display: block; }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab {
+      padding: 10px 20px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all .2s;
+    }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab:hover { color: var(--text); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .two-col { grid-template-columns: 1fr; }
+      .form-row { flex-direction: column; }
+      .hero h1 { font-size: 1.4rem; }
+      .card { padding: 1.25rem; }
+    }
+
+    /* SPINNER */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+    .spinner-dark {
+      border-color: rgba(0,0,0,.15);
+      border-top-color: var(--accent);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* OR DIVIDER */
+    .or-divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 600;
+      margin: .75rem 0;
+      position: relative;
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border);
+    }
+    .or-divider::before { left: 0; }
+    .or-divider::after { right: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="/">
+      <img src="https://yt3.googleusercontent.com/AYkmqM1WLvgkcCxgG-ueWKa996bkx8BCipUKDGbqkb7cq8CF4ErBtHGhTu4opnqAEzWrn4s_dg=s160-c-k-c0x00ffffff-no-rj" alt="RLAI Logo">
+      <span>RLAI Voice</span>
+    </a>
+    <span class="navbar-tag">AI Summit 2026</span>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>AI-Powered Outbound Calling</h1>
+    <p>Scan a visiting card to capture contact details and let our AI agent call them instantly.</p>
+  </section>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- SCANNER + CALL FORM — TWO COLUMNS -->
+    <div class="two-col">
+
+      <!-- LEFT: CARD SCANNER -->
+      <div class="card">
+        <h2>
+          <span class="icon">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v4M17 2v4M2 7h4M18 7h4M2 17h4M18 17h4M7 18v4M17 18v4"/></svg>
+          </span>
+          Scan Visiting Card
+        </h2>
+
+        <div class="camera-zone" id="cameraZone">
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <p>Tap "Open Camera" to start</p>
+          </div>
+          <video id="cameraVideo" autoplay playsinline style="display:none"></video>
+          <canvas id="cameraCanvas"></canvas>
+          <img id="capturedImage" style="display:none">
+        </div>
+
+        <div class="camera-controls">
+          <button class="btn-cam btn-cam-open" id="btnOpenCamera" onclick="openCamera()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Open Camera
+          </button>
+          <button class="btn-cam btn-cam-capture" id="btnCapture" onclick="capturePhoto()" disabled>
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+            Capture
+          </button>
+          <button class="btn-cam btn-cam-extract" id="btnExtract" onclick="extractCard()" disabled>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            Extract
+          </button>
+        </div>
+
+        <div class="scan-status" id="scanStatus"></div>
+        <span class="raw-text-toggle" id="rawTextToggle" style="display:none" onclick="toggleRawText()">Show OCR text</span>
+        <div class="raw-text" id="rawText"></div>
+      </div>
+
+      <!-- RIGHT: CALL FORM -->
+      <div class="card">
+        <h2>
+          <span class="icon">&#128222;</span>
+          Start a Demo Call
+        </h2>
+
+        <div class="form-group" style="margin-bottom:.75rem">
+          <label>Person Name</label>
+          <input type="text" id="personName" placeholder="e.g. Rahul Sharma" autocomplete="off">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phoneNumber" placeholder="e.g. +919876543210" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Email ID</label>
+            <input type="email" id="emailId" placeholder="e.g. rahul@company.com" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- AGENT / CAMPAIGN SELECTOR (internal use) -->
+        <div class="agent-selector-wrap">
+          <span class="agent-label">Campaign</span>
+          <select id="agentSelect">
+            <option value="e0166cb5-b59d-4a1a-8eab-65a579db8adc">RLAI — General Demo</option>
+            <option value="4d2ddc6f-7c71-41f8-829f-2e01fc2e8193">Mia by Tanishq</option>
+            <option value="9e320f31-d2f7-41c8-aa96-b495df70e209">Tanishq — Akshay Tritiya</option>
+            <option value="c9c88d57-3c6e-4d3a-bfa4-4da8abb4c944">Titan Watches</option>
+            <option value="073d3724-59e3-4fe8-b10a-e74760075051">Titan Eye Plus</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="callBtn" onclick="makeCall()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+          Start Call
+        </button>
+
+        <div class="or-divider">or enter details manually</div>
+
+        <div class="status-bar" id="statusBar"></div>
+      </div>
+    </div>
+
+    <!-- TABS: CALL LOG + CONTACTS -->
+    <div class="card" style="padding-bottom:1.5rem">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('calls')">Call History</div>
+        <div class="tab" onclick="switchTab('contacts')">Summit Contacts</div>
+      </div>
+
+      <!-- CALL HISTORY TAB -->
+      <div class="tab-panel active" id="tab-calls">
+        <div id="callLogSection" style="display:none">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Campaign</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Started</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="callLogBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="callsEmpty" style="padding:2rem;text-align:center;color:#94a3b8;font-size:.9rem">
+          No calls yet. Scan a card or enter details to make the first call.
+        </div>
+      </div>
+
+      <!-- CONTACTS TAB -->
+      <div class="tab-panel" id="tab-contacts">
+        <div class="section-header">
+          <h3 id="contactsCount">Loading...</h3>
+          <a class="btn-download" href="/api/contacts/download">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Download Excel
+          </a>
+        </div>
+        <table class="data-table" id="contactsTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Scanned At</th>
+              <th>Status</th>
+              <th>Card Image</th>
+            </tr>
+          </thead>
+          <tbody id="contactsBody"></tbody>
+        </table>
+        <div class="empty-state" id="contactsEmpty" style="padding:2rem;text-align:center;color:#94a3b8;font-size:.9rem;display:none">
+          No contacts scanned yet.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Powered by <strong>RLAI</strong> &mdash; Intelligent Voice Solutions
+  </footer>
+
+  <script>
+    // ========== CAMERA & SCANNER ==========
+    let stream = null;
+    let capturedDataUrl = null;
+
+    async function openCamera() {
+      const video = document.getElementById('cameraVideo');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      const img = document.getElementById('capturedImage');
+
+      // Reset
+      img.style.display = 'none';
+      capturedDataUrl = null;
+      document.getElementById('btnExtract').disabled = true;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
+        });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+        document.getElementById('btnCapture').disabled = false;
+        setScanStatus('Camera ready. Position the visiting card and tap Capture.', 'info');
+      } catch (e) {
+        setScanStatus('Camera access denied. Please allow camera permission.', 'error');
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      const img = document.getElementById('capturedImage');
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+
+      capturedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      img.src = capturedDataUrl;
+      img.style.display = 'block';
+      video.style.display = 'none';
+
+      // Stop camera
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+
+      document.getElementById('btnCapture').disabled = true;
+      document.getElementById('btnExtract').disabled = false;
+      setScanStatus('Photo captured! Tap Extract to read the card.', 'success');
+    }
+
+    async function extractCard() {
+      if (!capturedDataUrl) return;
+
+      const btn = document.getElementById('btnExtract');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Reading...';
+      setScanStatus('Extracting details with RLAI LOVAIC Vision...', 'info');
+
+      try {
+        const resp = await fetch('/api/scan-card', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: capturedDataUrl })
+        });
+        const data = await resp.json();
+
+        if (resp.ok && data.success) {
+          // Auto-fill form
+          if (data.name) {
+            document.getElementById('personName').value = data.name;
+            document.getElementById('personName').classList.add('auto-filled');
+          }
+          if (data.phone) {
+            document.getElementById('phoneNumber').value = data.phone;
+            document.getElementById('phoneNumber').classList.add('auto-filled');
+          }
+          if (data.email) {
+            document.getElementById('emailId').value = data.email;
+            document.getElementById('emailId').classList.add('auto-filled');
+          }
+
+          // Remove auto-filled highlight on user edit
+          ['personName', 'phoneNumber', 'emailId'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+              this.classList.remove('auto-filled');
+            }, { once: true });
+          });
+
+          const parts = [];
+          if (data.name) parts.push(data.name);
+          if (data.phone) parts.push(data.phone);
+          if (data.email) parts.push(data.email);
+          setScanStatus('Extracted: ' + parts.join(' | '), 'success');
+
+          // Show raw OCR text
+          if (data.raw_lines && data.raw_lines.length > 0) {
+            document.getElementById('rawText').textContent = data.raw_lines.join('\n');
+            document.getElementById('rawTextToggle').style.display = 'inline-block';
+          }
+
+          // Refresh contacts
+          loadContacts();
+        } else {
+          setScanStatus('Extraction failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (e) {
+        setScanStatus('Network error during extraction.', 'error');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Extract`;
+    }
+
+    function setScanStatus(msg, type) {
+      const el = document.getElementById('scanStatus');
+      el.className = 'scan-status show ' + type;
+      el.textContent = msg;
+    }
+
+    function toggleRawText() {
+      const el = document.getElementById('rawText');
+      const toggle = document.getElementById('rawTextToggle');
+      el.classList.toggle('show');
+      toggle.textContent = el.classList.contains('show') ? 'Hide OCR text' : 'Show OCR text';
+    }
+
+    // ========== CALLING ==========
+    const calls = [];
+    let pollingIntervals = {};
+
+    function setStatus(msg, type, pulse) {
+      const bar = document.getElementById('statusBar');
+      bar.className = 'status-bar show ' + type;
+      bar.innerHTML = (pulse ? `<span class="pulse ${pulse}"></span>` : '') + msg;
+    }
+
+    async function makeCall() {
+      const name = document.getElementById('personName').value.trim();
+      const phone = document.getElementById('phoneNumber').value.trim();
+      const email = document.getElementById('emailId').value.trim();
+      const agentSelect = document.getElementById('agentSelect');
+      const agent_id = agentSelect.value;
+      const campaign = agentSelect.options[agentSelect.selectedIndex].text;
+      const btn = document.getElementById('callBtn');
+
+      if (!name || !phone) {
+        setStatus('Please enter both name and phone number.', 'error', 'red');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Initiating Call...';
+      setStatus('Connecting to AI agent...', 'info', 'yellow');
+
+      try {
+        const resp = await fetch('/api/call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, email, agent_id })
+        });
+        const data = await resp.json();
+
+        if (resp.ok && data.success) {
+          setStatus(`Call initiated to <strong>${esc(name)}</strong> via <strong>${esc(campaign)}</strong>. The AI agent is now calling...`, 'calling', 'yellow');
+          const callEntry = {
+            call_id: data.call_id,
+            name,
+            phone,
+            email: document.getElementById('emailId').value.trim(),
+            campaign,
+            status: 'Initiated',
+            start_time: data.start_time,
+            duration: '-',
+            transcript: null,
+            recording_url: null,
+            ended_by: null
+          };
+          calls.unshift(callEntry);
+          renderCallLog();
+          startPolling(callEntry);
+
+          // Clear inputs
+          document.getElementById('personName').value = '';
+          document.getElementById('phoneNumber').value = '';
+          document.getElementById('emailId').value = '';
+          ['personName', 'phoneNumber', 'emailId'].forEach(id =>
+            document.getElementById(id).classList.remove('auto-filled')
+          );
+        } else {
+          setStatus('Failed: ' + (data.error || 'Unknown error'), 'error', 'red');
+        }
+      } catch (e) {
+        setStatus('Network error. Please try again.', 'error', 'red');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg> Start Call`;
+    }
+
+    function startPolling(callEntry) {
+      const id = callEntry.call_id;
+      if (!id) return;
+
+      pollingIntervals[id] = setInterval(async () => {
+        try {
+          const resp = await fetch(`/api/call/${id}/status`);
+          if (!resp.ok) return;
+          const data = await resp.json();
+
+          callEntry.status = data.status || callEntry.status;
+          if (data.duration) callEntry.duration = data.duration;
+          if (data.transcript) callEntry.transcript = data.transcript;
+          if (data.recording_url) callEntry.recording_url = data.recording_url;
+          if (data.ended_by) callEntry.ended_by = data.ended_by;
+
+          renderCallLog();
+
+          if (data.status && data.status.toLowerCase() === 'completed') {
+            clearInterval(pollingIntervals[id]);
+            delete pollingIntervals[id];
+            setStatus(`Call to <strong>${esc(callEntry.name)}</strong> completed!`, 'success', 'green');
+          } else if (data.status && data.status.toLowerCase() === 'failed') {
+            clearInterval(pollingIntervals[id]);
+            delete pollingIntervals[id];
+            setStatus(`Call to <strong>${esc(callEntry.name)}</strong> failed.`, 'error', 'red');
+          }
+        } catch (e) { /* silently retry */ }
+      }, 5000);
+    }
+
+    function renderCallLog() {
+      const section = document.getElementById('callLogSection');
+      const body = document.getElementById('callLogBody');
+      const empty = document.getElementById('callsEmpty');
+      if (calls.length === 0) {
+        section.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+      }
+      section.style.display = 'block';
+      empty.style.display = 'none';
+      body.innerHTML = calls.map((c, i) => {
+        const statusKey = c.status.toLowerCase().replace(/\s+/g, '-');
+        return `
+          <tr>
+            <td><strong>${esc(c.name)}</strong></td>
+            <td>${esc(c.phone)}</td>
+            <td><span style="font-size:.78rem;color:var(--muted)">${esc(c.campaign || '—')}</span></td>
+            <td><span class="badge badge-${statusKey}">${esc(c.status)}</span></td>
+            <td>${c.duration && c.duration !== '-' ? c.duration + 's' : '-'}</td>
+            <td>${esc(c.start_time)}</td>
+            <td>
+              ${c.transcript ? `<span class="transcript-toggle" onclick="toggleTranscript(${i})">View Transcript</span>
+                <div class="transcript-box" id="transcript-${i}">${esc(c.transcript)}</div>` : '<span style="color:#94a3b8">Pending</span>'}
+              ${c.recording_url ? `<br><a href="${c.recording_url}" target="_blank" style="font-size:.78rem;color:var(--accent)">Recording</a>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function toggleTranscript(index) {
+      document.getElementById('transcript-' + index).classList.toggle('show');
+    }
+
+    // ========== CONTACTS ==========
+    async function loadContacts() {
+      try {
+        const resp = await fetch('/api/contacts');
+        const contacts = await resp.json();
+        const body = document.getElementById('contactsBody');
+        const countEl = document.getElementById('contactsCount');
+        const empty = document.getElementById('contactsEmpty');
+
+        countEl.textContent = `${contacts.length} Contact${contacts.length !== 1 ? 's' : ''} Collected`;
+
+        if (contacts.length === 0) {
+          body.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+        body.innerHTML = contacts.reverse().map(c => `
+          <tr>
+            <td><strong>${esc(c.name)}</strong></td>
+            <td>${esc(c.phone)}</td>
+            <td>${esc(c.email)}</td>
+            <td>${esc(String(c.scanned_at))}</td>
+            <td><span class="badge badge-${c.call_status.toLowerCase()}">${esc(c.call_status)}</span></td>
+            <td>${c.image_url ? `<a href="${c.image_url}" target="_blank" style="font-size:.78rem;color:var(--accent)">View Card</a>` : '<span style="color:#94a3b8">—</span>'}</td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('contactsCount').textContent = 'Error loading contacts';
+      }
+    }
+
+    // ========== TABS ==========
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'contacts') loadContacts();
+    }
+
+    // ========== UTILS ==========
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // Allow Enter key to trigger call
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !document.getElementById('callBtn').disabled) {
+        makeCall();
+      }
+    });
+
+    // Load contacts on page load
+    loadContacts();
+  </script>
+</body>
+</html>
